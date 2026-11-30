@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCategoryCardAnimations();
     initProcessCardBalloonAnimation();
     initEnquiryQuoteModal();
+    initEmailLinksToGmail();
 });
 
 /* ==========================================================================
@@ -1875,6 +1876,29 @@ function initProcessCardBalloonAnimation() {
         });
     });
 }
+/* ==========================================================================
+   GLOBAL GMAIL COMPOSITION HANDLER
+   Ensures clicking any email link opens Gmail compose in a new tab
+   ========================================================================== */
+function initEmailLinksToGmail() {
+    document.addEventListener('click', (e) => {
+        const emailLink = e.target.closest('a[href^="mailto:"], a[href*="skenterprises3232@gmail.com"]');
+        if (!emailLink) return;
 
+        const href = emailLink.getAttribute('href') || '';
+        // If it's already an explicit mail.google.com link with target=_blank, browser handles it cleanly
+        if (href.includes('mail.google.com')) {
+            emailLink.setAttribute('target', '_blank');
+            emailLink.setAttribute('rel', 'noopener noreferrer');
+            return;
+        }
 
-
+        // Intercept mailto or raw email links and open in Gmail in a new tab
+        if (href.startsWith('mailto:') || href.includes('@')) {
+            e.preventDefault();
+            const email = href.replace(/^mailto:/, '').split('?')[0] || 'skenterprises3232@gmail.com';
+            const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email);
+            window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+        }
+    });
+}
